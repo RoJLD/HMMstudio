@@ -1,4 +1,9 @@
-"""SQLModel database schema for hmm-studio backend."""
+"""SQLModel database schema for hmm-studio backend.
+
+Dates are stored naive, in UTC (see ``_time.utcnow``). Their columns name
+SQLAlchemy's ``DateTime``: left to itself, sqlmodel 0.0.45 and later picks a
+type that refuses a naive value, and every write fails.
+"""
 
 from __future__ import annotations
 
@@ -6,6 +11,7 @@ import uuid
 from datetime import datetime
 from enum import Enum
 
+from sqlalchemy import DateTime
 from sqlmodel import Field, SQLModel
 
 from hmm_studio.server._time import utcnow
@@ -32,7 +38,7 @@ class Dataset(SQLModel, table=True):
     n_cols: int
     dtypes: str = ""
     path: str = ""
-    created_at: datetime = Field(default_factory=utcnow)
+    created_at: datetime = Field(default_factory=utcnow, sa_type=DateTime)
 
 
 class FitJob(SQLModel, table=True):
@@ -46,9 +52,9 @@ class FitJob(SQLModel, table=True):
     progress: str = ""
     result_path: str | None = None
     error: str | None = None
-    started_at: datetime | None = None
-    ended_at: datetime | None = None
-    created_at: datetime = Field(default_factory=utcnow)
+    started_at: datetime | None = Field(default=None, sa_type=DateTime)
+    ended_at: datetime | None = Field(default=None, sa_type=DateTime)
+    created_at: datetime = Field(default_factory=utcnow, sa_type=DateTime)
     covariate_names: str = ""  # JSON list[str] of column names used as NHMM covariates
     lengths: str = ""  # JSON list[int], empty = single sequence
     parent_id: str | None = Field(default=None)  # if set, this is a child of a scan job
@@ -71,7 +77,7 @@ class Annotation(SQLModel, table=True):
     t: int
     label: str
     color: str | None = None
-    created_at: datetime = Field(default_factory=utcnow)
+    created_at: datetime = Field(default_factory=utcnow, sa_type=DateTime)
 
 
 class SettingsRow(SQLModel, table=True):
@@ -83,4 +89,4 @@ class SettingsRow(SQLModel, table=True):
 
     id: str = Field(default="global", primary_key=True)
     warehouse_path: str | None = None
-    updated_at: datetime = Field(default_factory=utcnow)
+    updated_at: datetime = Field(default_factory=utcnow, sa_type=DateTime)

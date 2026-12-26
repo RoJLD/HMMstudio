@@ -6,6 +6,12 @@ All notable changes to `hmm-studio` are documented here. This project follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Uploads, fits, annotations and settings answered 500 with sqlmodel 0.0.45 and
+  later, which refuses a naive `datetime`. The models' date columns now name
+  their type; what is stored does not change, and older sqlmodel still works.
+
 ### Added — Phase A.7 user-facing surface (supervised + semi-supervised)
 
 - **`hmm-fit run --labels states.csv`** — single-column CSV of state labels.
