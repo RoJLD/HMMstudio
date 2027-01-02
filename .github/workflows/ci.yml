@@ -42,7 +42,9 @@ jobs:
       - name: Install (engine + dev deps)
         run: |
           python -m pip install --upgrade pip
-          pip install -e ".[dev]"
+          # dcor: without it tests/test_features.py is skipped whole and the
+          # coverage gate below fails.
+          pip install -e ".[dev,dcor]"
 
       - name: Lint (ruff)
         run: ruff check src/ tests/

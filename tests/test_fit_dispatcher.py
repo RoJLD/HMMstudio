@@ -370,4 +370,7 @@ def test_fitted_model_carries_and_serializes_convergence_history():
     # Serialized into the summary dict / JSON as a plain list of floats.
     summ = fitted.to_summary_dict()
     assert summ["convergence_history"] == [float(v) for v in fitted.convergence_history]
-    assert json.loads(fitted.to_summary_json())["convergence_history"][0] == summ["convergence_history"][0]
+    assert (
+        json.loads(fitted.to_summary_json())["convergence_history"][0]
+        == summ["convergence_history"][0]
+    )
