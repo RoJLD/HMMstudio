@@ -17,7 +17,9 @@ permissions:
 
 jobs:
   e2e:
-    runs-on: ubuntu-latest
+    # Not ubuntu-latest: it is 26.04 now, which the locked Playwright (1.60)
+    # does not support.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
 
     steps:
