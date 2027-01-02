@@ -200,9 +200,7 @@ dcor = pytest.importorskip("dcor")  # whole-module skip if extra not installed
 
 @pytest.mark.parametrize("criterion", ["nmi", "dcor"])
 def test_selection_returns_subset_per_criterion(independent_df, criterion):
-    result = unsupervised_feature_selection(
-        independent_df, n_clusters=3, criterion=criterion
-    )
+    result = unsupervised_feature_selection(independent_df, n_clusters=3, criterion=criterion)
     assert set(result.selected.columns).issubset(set(independent_df.columns))
     assert len(result.selected.columns) == 3
 
@@ -211,25 +209,17 @@ def test_selection_returns_subset_per_criterion(independent_df, criterion):
 def test_correlated_features_collapse_per_criterion(correlated_df, criterion):
     """A and B are near-duplicates — both criteria must put them in the same
     cluster and keep at most one of them."""
-    result = unsupervised_feature_selection(
-        correlated_df, n_clusters=4, criterion=criterion
-    )
+    result = unsupervised_feature_selection(correlated_df, n_clusters=4, criterion=criterion)
     kept = set(result.selected.columns)
     assert len({"A", "B"} & kept) <= 1
-    cluster_of = {
-        name: cid
-        for cid, names in result.cluster_dict.items()
-        for name in names
-    }
+    cluster_of = {name: cid for cid, names in result.cluster_dict.items() for name in names}
     assert cluster_of["A"] == cluster_of["B"]
 
 
 def test_dcor_similarity_matrix_properties(independent_df):
     """dcor matrix must be symmetric, in [0, 1], with 1.0 on the diagonal."""
     p = independent_df.shape[1]
-    result = unsupervised_feature_selection(
-        independent_df, n_clusters=3, criterion="dcor"
-    )
+    result = unsupervised_feature_selection(independent_df, n_clusters=3, criterion="dcor")
     M = result.similarity_matrix
     assert M.shape == (p, p)
     assert np.allclose(np.diag(M), 1.0)
@@ -240,9 +230,7 @@ def test_dcor_similarity_matrix_properties(independent_df):
 
 def test_criterion_invalid_value_raises(independent_df):
     with pytest.raises(ValueError, match="criterion"):
-        unsupervised_feature_selection(
-            independent_df, n_clusters=3, criterion="kendall"
-        )
+        unsupervised_feature_selection(independent_df, n_clusters=3, criterion="kendall")
 
 
 def test_prep_op_passes_criterion(correlated_df):

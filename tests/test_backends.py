@@ -168,12 +168,18 @@ def test_backend_fit_populates_convergence_history():
         fit=FitSpec(algorithm="baum_welch", n_iter=50, tol=1e-4),
     )
     from hmm_core import init as init_mod
+
     A = init_mod.transmat(topo, seed=0, X=X)
     pi = init_mod.startprob(topo, seed=0)
     ek = init_mod.emission_params(topo, X=X, seed=0)
     result = get_backend("hmmlearn").fit(
-        topo, X, seed=0, lengths=None,
-        initial_transmat=A, initial_startprob=pi, emission_kwargs=ek,
+        topo,
+        X,
+        seed=0,
+        lengths=None,
+        initial_transmat=A,
+        initial_startprob=pi,
+        emission_kwargs=ek,
         mask=topo.transition_mask(),
     )
     assert isinstance(result.convergence_history, tuple)

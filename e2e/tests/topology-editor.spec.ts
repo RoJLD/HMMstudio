@@ -65,12 +65,18 @@ test.describe("Topology editor — drag + prior preview", () => {
 
     const after = await node.boundingBox();
     expect(after!.x).toBeGreaterThan(before.x + 50);
+    const moved = await node.evaluate((el) => (el as HTMLElement).style.transform);
 
-    // Reload — the position must persist.
+    // Reload — the position must persist. Compared in canvas coordinates: fitView
+    // re-centres the view on load, so the position on screen does change.
     await page.reload();
     await page.waitForTimeout(500);
-    const reloaded = await page.locator(".react-flow__node").first().boundingBox();
-    expect(Math.abs(reloaded!.x - after!.x)).toBeLessThan(40);
+    const reloaded = await page
+      .locator(".react-flow__node")
+      .first()
+      .evaluate((el) => (el as HTMLElement).style.transform);
+    expect(moved).toMatch(/translate/);
+    expect(reloaded).toBe(moved);
   });
 
   test("prior preview toggle puts probability labels on edges", async ({ page }) => {
@@ -178,11 +184,14 @@ test.describe("Topology editor — Increment 2", () => {
     // Button label is "💾 Save model".
     await page.getByRole("button", { name: /💾 Save model/i }).click();
     await page.waitForTimeout(150);
-    // Load it back via the "📂 Load saved…" select — select by value (the saved name).
-    await page.selectOption("select", { value: "e2e-model" }).catch(() => {});
+    // Add a second state, then load the saved model back from the "My models" panel.
+    await page.getByRole("button", { name: /\+ state/i }).click();
+    await expect(page.locator(".react-flow__node")).toHaveCount(2);
+    await page.getByRole("button", { name: /My models/i }).click();
+    await page.getByRole("button", { name: "Load", exact: true }).click();
     await page.waitForTimeout(200);
-    // After loading, the topology must have at least one node.
-    expect(await page.locator(".react-flow__node").count()).toBeGreaterThan(0);
+    // The saved model had a single state.
+    await expect(page.locator(".react-flow__node")).toHaveCount(1);
   });
 });
 
@@ -251,7 +260,7 @@ test.describe("Saved-models portability", () => {
     await page.getByRole("button", { name: /My models/i }).click();
     await page.waitForTimeout(150);
     const dl = page.waitForEvent("download");
-    await page.getByRole("button", { name: /YAML/i }).first().click();
+    await page.getByTitle("Download as .yaml").click();
     expect((await dl).suggestedFilename()).toMatch(/\.yaml$/);
   });
 

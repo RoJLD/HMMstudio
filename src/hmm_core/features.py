@@ -99,10 +99,7 @@ def _entropy_diagonal(standardized: np.ndarray, n_neighbors: int, seed: int) -> 
     return entropy
 
 
-_DCOR_EXTRA_HINT = (
-    "criterion='dcor' requires the 'dcor' extra: "
-    "pip install \"hmm-studio[dcor]\""
-)
+_DCOR_EXTRA_HINT = "criterion='dcor' requires the 'dcor' extra: " 'pip install "hmm-studio[dcor]"'
 
 
 def _dcor_matrix(standardized: np.ndarray) -> np.ndarray:
@@ -121,9 +118,7 @@ def _dcor_matrix(standardized: np.ndarray) -> np.ndarray:
     for i in range(p):
         M[i, i] = 1.0
         for j in range(i + 1, p):
-            d = float(dcor.distance_correlation(
-                standardized[:, i], standardized[:, j]
-            ))
+            d = float(dcor.distance_correlation(standardized[:, i], standardized[:, j]))
             M[i, j] = d
             M[j, i] = d
     return M
@@ -159,9 +154,7 @@ def _cluster_and_pick_medoids(
     distance = 1.0 - similarity_matrix
     np.fill_diagonal(distance, 0.0)
     distance = 0.5 * (distance + distance.T)
-    linkage = hierarchy.linkage(
-        squareform(distance, checks=False), method=linkage_method
-    )
+    linkage = hierarchy.linkage(squareform(distance, checks=False), method=linkage_method)
     cluster_ids = hierarchy.fcluster(linkage, n_clusters, criterion="maxclust")
 
     clusters: dict[int, list[str]] = defaultdict(list)
@@ -276,9 +269,7 @@ def unsupervised_feature_selection(
     standardized = standardized + rng.normal(0.0, jitter_std, size=standardized.shape)
 
     if criterion not in {"nmi", "dcor"}:
-        raise ValueError(
-            f"criterion must be 'nmi' or 'dcor', got {criterion!r}"
-        )
+        raise ValueError(f"criterion must be 'nmi' or 'dcor', got {criterion!r}")
 
     if criterion == "dcor":
         similarity = _dcor_matrix(standardized)
@@ -295,9 +286,7 @@ def unsupervised_feature_selection(
             medoid_per_cluster=medoids,
         )
 
-    entropy = _entropy_diagonal(
-        standardized, n_neighbors=n_neighbors, seed=random_state
-    )
+    entropy = _entropy_diagonal(standardized, n_neighbors=n_neighbors, seed=random_state)
     entropy = np.where(entropy < 1e-12, 1e-12, entropy)
 
     mi_matrix = np.zeros((n_vars, n_vars))

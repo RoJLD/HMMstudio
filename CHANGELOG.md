@@ -8,6 +8,7 @@ All notable changes to `hmm-studio` are documented here. This project follows
 
 ### Fixed
 
+- Topology editor: the position of a dragged state was lost on reload.
 - Uploads, fits, annotations and settings answered 500 with sqlmodel 0.0.45 and
   later, which refuses a naive `datetime`. The models' date columns now name
   their type; what is stored does not change, and older sqlmodel still works.

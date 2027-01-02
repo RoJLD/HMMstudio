@@ -57,7 +57,7 @@ dev = [
     "pytest-cov>=5.0",
     "pytest-timeout>=2.3",  # per-test timeout; turns CI hangs into clean fails
     "hypothesis>=6.100",
-    "ruff>=0.5",
+    "ruff>=0.5,<0.16",  # 0.16 widens the default rules: move the bound with the fixes
     "black>=24.0",
 ]
 docs = [
