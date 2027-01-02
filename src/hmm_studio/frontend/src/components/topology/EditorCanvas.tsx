@@ -118,11 +118,16 @@ export function EditorCanvas() {
       // Commit side effects to the store. Finished drags go through a single
       // setPositions() so a multi-node (marquee) move is ONE undo entry rather
       // than one per node; removals are applied as they come.
-      const { moved, removed } = collectNodeCommits(changes);
+      const { moved, removed } = collectNodeCommits(changes, rfNodes);
+      // A click ends a "drag" too: a node that did not move is no undo entry.
+      for (const s of states) {
+        const to = moved[s.id];
+        if (to && to.x === s.position.x && to.y === s.position.y) delete moved[s.id];
+      }
       if (Object.keys(moved).length > 0) setPositions(moved);
       removed.forEach((id) => removeState(id));
     },
-    [setPositions, removeState],
+    [setPositions, removeState, rfNodes, states],
   );
 
   const onEdgesChange = useCallback(

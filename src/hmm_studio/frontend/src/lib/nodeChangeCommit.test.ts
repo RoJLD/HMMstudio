@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import type { NodeChange } from "reactflow";
+import type { Node, NodeChange } from "reactflow";
 import { collectNodeCommits } from "./nodeChangeCommit";
 
 describe("collectNodeCommits", () => {
@@ -23,6 +23,12 @@ describe("collectNodeCommits", () => {
   it("ignores position changes without a final position", () => {
     const changes: NodeChange[] = [{ type: "position", id: "a", dragging: false }];
     expect(collectNodeCommits(changes).moved).toEqual({});
+  });
+
+  it("takes a drop's position from the current nodes when the change has none", () => {
+    const changes: NodeChange[] = [{ type: "position", id: "a", dragging: false }];
+    const nodes: Node[] = [{ id: "a", position: { x: 7, y: 8 }, data: {} }];
+    expect(collectNodeCommits(changes, nodes).moved).toEqual({ a: { x: 7, y: 8 } });
   });
 
   it("collects removals", () => {
